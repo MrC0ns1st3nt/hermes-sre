@@ -1,0 +1,49 @@
+version: "3.9"
+
+services:
+  hermes:
+    build: .
+    image: hermes-sre:latest
+    container_name: hermes-sre
+    stdin_open: true
+    tty: true
+    restart: unless-stopped
+
+    environment:
+      # AWS credentials injected at runtime via aws-runas -E
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_SESSION_TOKEN=${AWS_SESSION_TOKEN}
+      - AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION:-eu-west-1}
+
+      # Hermes home (persistent data volume)
+      - HERMES_HOME=/hermes-data
+
+      # Integration tokens (all optional — set what you use)
+      - SLACK_BOT_TOKEN=${SLACK_BOT_TOKEN:-}
+      - SLACK_APP_TOKEN=${SLACK_APP_TOKEN:-}
+      - TEAMS_WEBHOOK_URL=${TEAMS_WEBHOOK_URL:-}
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+      - JIRA_URL=${JIRA_URL:-}
+      - JIRA_TOKEN=${JIRA_TOKEN:-}
+      - JIRA_EMAIL=${JIRA_EMAIL:-}
+
+    volumes:
+      # Persistent Hermes data (skills, sessions, memory, config)
+      - hermes-data:/hermes-data
+
+      # Workspace folders the agent has read/write access to
+      - ${WORKSPACE_FOLDER_1:-/tmp/placeholder1}:/workspace/projects:ro
+      - ${WORKSPACE_FOLDER_2:-/tmp/placeholder2}:/workspace/infra:ro
+      - ${WORKSPACE_FOLDER_3:-/tmp/placeholder3}:/workspace/runbooks:ro
+
+      # Kubeconfig for kubectl access (read-only)
+      - ${KUBECONFIG_PATH:-/tmp/placeholder-kube}:/root/.kube/config:ro
+
+    network_mode: host
+
+    working_dir: /workspace
+
+volumes:
+  hermes-data:
+    driver: local

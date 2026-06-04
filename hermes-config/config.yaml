@@ -1,0 +1,40 @@
+# Hermes Agent — SRE/DevOps profile config
+# This file is mounted into /hermes-data/config.yaml inside the container
+
+model:
+  provider: bedrock
+  default: us.anthropic.claude-sonnet-4-6
+  # Bedrock uses AWS credentials from environment — no API key needed
+
+agent:
+  max_turns: 90
+
+terminal:
+  backend: local   # runs commands inside the container
+
+compression:
+  enabled: true
+  threshold: 0.50
+  target_ratio: 0.20
+
+display:
+  show_cost: true
+  show_reasoning: false
+
+memory:
+  memory_enabled: true
+  user_profile_enabled: true
+
+approvals:
+  mode: smart   # auto-approves low-risk commands, prompts on destructive ones
+
+security:
+  redact_secrets: true
+
+# Gateway — uncomment the platforms you want to connect
+# Run: hermes gateway setup   (inside the container) to configure interactively
+# gateway:
+#   slack:
+#     enabled: true
+#   teams:
+#     enabled: true
